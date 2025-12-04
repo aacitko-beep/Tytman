@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Randomiser</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+    textarea, input, button { width: 100%; margin-top: 10px; padding: 10px; }
+    button { cursor: pointer; }
+    .output { margin-top: 20px; padding: 10px; background: #f0f0f0; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Student Randomiser Tool</h2>
+  <p>Enter one student per line:</p>
+  <textarea id="studentList" rows="8"></textarea>
+
+  <button onclick="randomiseList()">Randomise List</button>
+  <button onclick="pickOne()">Select One Student</button>
+
+  <h3>Group Creator</h3>
+  <p>Number of students per group:</p>
+  <input type="number" id="groupSize" min="1" />
+  <button onclick="makeGroups()">Create Groups</button>
+
+  <div class="output" id="output"></div>
+
+  <script>
+    function getStudents() {
+      return document.getElementById('studentList').value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function randomiseList() {
+      let students = getStudents();
+      students = students.sort(() => Math.random() - 0.5);
+      document.getElementById('output').innerHTML = '<strong>Randomised List:</strong><br>' + students.join('<br>');
+    }
+
+    function pickOne() {
+      const students = getStudents();
+      if (students.length === 0) return;
+      const chosen = students[Math.floor(Math.random() * students.length)];
+      document.getElementById('output').innerHTML = '<strong>Selected Student:</strong> ' + chosen;
+    }
+
+    function makeGroups() {
+      const students = getStudents().sort(() => Math.random() - 0.5);
+      const size = parseInt(document.getElementById('groupSize').value);
+      if (!size || size < 1) return;
+
+      let output = '<strong>Groups:</strong><br>';
+      for (let i = 0; i < students.length; i += size) {
+        const group = students.slice(i, i + size);
+        output += '<br><strong>Group ' + (Math.ceil((i + 1) / size)) + ':</strong><br>' + group.join('<br>');
+      }
+      document.getElementById('output').innerHTML = output;
+    }
+  </script>
+</body>
+</html>
